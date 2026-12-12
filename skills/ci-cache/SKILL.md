@@ -1,6 +1,6 @@
 ---
 name: ci-cache
-description: Use when GitHub Actions reinstalls dependencies on every pull request, a cache "never hits" or logs "Cache not found", sccache or ccache shows 0% hits, or restoring a cache looks slower than rebuilding, Python installs take minutes (uv and its cache), a Gradle, Maven or Android build downloads its dependencies on every run, or a build tool's own cache (Gradle, Bazel, Turborepo, Nx) restores but its tasks still run. Not for application caches such as Redis.
+description: Use when GitHub Actions reinstalls dependencies on every pull request, a cache "never hits" or logs "Cache not found", Docker rebuilds dependencies after a source edit, sccache or ccache shows 0% hits, restoring a cache looks slower than rebuilding, Python installs take minutes (uv and its cache), a Gradle, Maven or Android build downloads its dependencies on every run, or a build tool's own cache (Gradle, Bazel, Turborepo, Nx) restores but its tasks still run. Not for application caches such as Redis.
 license: MIT
 compatibility: Needs Python 3.9+ and the GitHub CLI (gh), authenticated. Reads GitHub Actions runs.
 metadata:
@@ -85,10 +85,9 @@ in `references/measuring.md`.
    too, not only `actions/cache` steps), a candidate fix is the setup
    action's own cache (`cache: pnpm` in setup-node, `cache: pip` in
    setup-python, `actions/cache` otherwise), keyed as in 2 below; keep it
-   only if 5 below says it pays. A Docker image built on every run without
-   a layer cache can use `cache-from: type=gha` and
-   `cache-to: type=gha,mode=max` in `docker/build-push-action`, with a
-   Buildx builder that supports it (Docker docs). For a job that installs
+   only if 5 below says it pays. For Docker, use `references/docker.md`
+   to tell a missing cache from a layer invalidated by a source edit
+   or another image writing to the same scope. For a job that installs
    Python packages, `references/python.md` caches uv's cache, and says
    what a person needs to decide whether uv should replace pip. For a
    Gradle, Maven or Android build, `references/jvm.md` gives the cache

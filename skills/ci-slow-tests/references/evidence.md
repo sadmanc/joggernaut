@@ -1,8 +1,7 @@
 # Evidence for ci-slow-tests
 
-Public posts this skill relies on, each re-read at its link on 23 Nov 2026
-(rows added on 27 Nov 2026: read that day). Numbers are as
-the source states them; we did not reproduce them.
+We checked the first table on 23 and 27 Nov 2026. Each later section
+gives its own date. The numbers come from the teams that measured them.
 
 Grades: **A** measured, first person, named repository or company; **B**
 measured, first person, unnamed; **C** vendor or company figures without a
@@ -17,6 +16,18 @@ measured CI result; **D** opinion, a prompt or a restatement.
 | [StoatFlow (Hartmut Armbruster), 26 Aug 2026, postscript of 10 Oct](https://stoatflow.io/blog/ci-runner-platform-case-study) | GitHub Actions on a third-party runner, the `integration-test` job on the same 8 vCPU: six forks 23m53s, since Gradle "deals test classes to forks round-robin when the task starts"; twelve forks 16m40s–18m16s; groups that "follow functional areas", the three largest "split by measured duration", 10m43s. The page doesn't give run counts; the twelve-fork figure is a range. | A |
 | [Home Assistant developers' blog, 9 May 2024](https://contributors.home-assistant.io/blog/2024/05/09/improving-ci-test-execution) | "Each pytest job needed to discover all tests"; a separate job now discovers and splits them into 10 groups: "Not doing full-discovery in each test runner saves us 3 hours on each full run!" (runner time; the page doesn't give its method). | A |
 | [Evil Martians (Igor Platonov, Travis Turner), on its client Whop's suite, 3 Sep 2025](https://evilmartians.com/chronicles/the-whop-chop-how-we-cut-a-rails-test-suite-and-ci-time-in-half) | Evil Martians measured the work it was paid to do on Whop's CI ("our client Whop"; DECISIONS.md, "A consultancy's measurement of its client's CI, cited as such"). In `config/environments/test.rb`: `verbose_query_logs` and query log tags off, `log_level = :fatal`; a custom Sentry logger still ran in tests, so the team faked Sentry. "CI Run (16 parallel processes)": "Before: ~4 minutes", "After: ~2 minutes", the changes together; "Disabling the verbose query logs did the heavy lifting, with the Sentry optimization providing an additional gain." The test count isn't given. | A |
+
+## Setups checked on 12 Dec 2026
+
+| Source | What it reports | Grade |
+|---|---|---|
+| [TripEagle, 18 Nov 2026](https://bksoftwaredevelopment.com/blog/fast-database-tests-migrate-a-template-once) | Replacing 93 migrations per database test with a migrated template and a copy per test took the three CI jobs from 11–15 minutes each to 6 or 7. The sum of test times across shards went from 2,076 s to 962 s. | A |
+| [ClickHouse/nerve #826, 8 Dec 2026](https://github.com/ClickHouse/nerve/pull/826) | Hosted pytest times were 1,058 s on main, 677 s with a database template and a change to test hashing together, then 229 s with four workers. Eight took 225 s with a failure. The four-worker run kept the same counts. | A |
+| [Boardy, 30 Oct 2026](https://x.com/owengretzinger/status/2116291924219060319) | Moving migration checks and other apps' tests out of the first shard into a separate job saved two minutes. | A |
+
+[PostgreSQL's CREATE DATABASE reference](https://www.postgresql.org/docs/current/sql-createdatabase.html)
+describes template copies, connection limits during copying, transaction
+restrictions and the database settings and privileges that stay behind.
 
 ## How the platform behaves, from its own docs
 

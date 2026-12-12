@@ -8,11 +8,11 @@ metadata:
   homepage: https://github.com/usejog/joggernaut
 ---
 
-# ci-slow-tests: the slowest test first
+# ci-slow-tests: what holds up the suite
 
-Adding one missing mock took a 63-test suite at OpenAI from 592.6 s to 29.8 s. This
-skill looks for causes like that one, slowest test first, uses the cores the
-runner already has, and keeps every test.
+Adding one missing mock took a 63-test suite at OpenAI from 592.6 s to 29.8 s.
+At TripEagle, every database test ran 93 migrations before it started.
+Look for both kinds of delay.
 
 Each step below rests on a result other teams published
 (`references/evidence.md`), on vendor docs (listed in the same file), or on
@@ -64,16 +64,27 @@ in `references/measuring.md`.
    report, run the suite locally once with per-test timing only to rank
    tests, never to claim a result: a local machine's ranking can differ from
    CI's (cores, disk, services), so check the slowest test's time on CI once
-   a run reports it. For the wait, rank by seconds on the shard that
-   finishes last: a test on a shard that finishes early saves runner-minutes
-   but no wait. For runner-minutes, rank by total seconds across all shards.
-3. **Start with the slowest test**: its time bounds what fixing it can
-   save, though a setup many tests share can save more. **Look for the
-   mundane:**
+   a run reports it. For PR wait, rank by how much sooner the last
+   required check can finish on each run. If two required shards finish
+   at 8m and 7m 50s, cutting a minute from the first alone saves at most
+   10s with the same schedule. For runner-minutes, compare the change
+   in each job's duration, applying the provider's rounding per job.
+3. **Compare the slowest test with work repeated across tests.** Time
+   setup, the test body and teardown separately on the shards that hold
+   up the run. Group repeated costs by fixture. A 200 ms setup paid
+   1,000 times in series costs 200 s, even if the longest test takes
+   only 5 s. With parallel workers those 200 s are worker time.
+   Time the shard to see what a change saves. Check whether the report
+   already includes setup and teardown before counting either.
+
+   Check for each of these costs.
+
    - a missing mock or fake: the test calls a real or deliberately slow
      server, a network endpoint, or a heavy dependency the test isn't about;
    - real work in per-test setup that could run once per file or session
-     (migrations, seeding, compiling, starting a browser or renderer);
+     (migrations, seeding, compiling, starting a browser or renderer).
+     For repeated migrations, `references/database.md` shows how to
+     give each test a fresh copy and check isolation.
    - real sleeps or waits on wall-clock time where a fake clock or waiting
      on the event fits;
    - something started for nothing (a database, a renderer, a server);
@@ -116,10 +127,15 @@ in `references/measuring.md`.
    repository's rules file so new tests follow it.
    **With a matrix of test shards, check two things before adding shards.**
    - **Whether one shard is usually last.** `measure.py split --json` lists
-     each matrix leg as its own job in `jobs`, with its median running
-     time, where the legs' names differ (legs that share a name merge into
-     one row). A leg whose median sits well above the others' is a clue to
-     read per-file times from the report.
+     each matrix leg as its own job in `jobs` where the names differ.
+     The table gives medians. For each run in the fetched history,
+     compare the legs' finish times, then their steps.
+     Is one late getting a runner? Does only one run migration checks,
+     build assets or merge reports? Boardy's first shard also ran tests
+     for other apps. Redistributing files won't move that work. Allow
+     for it when balancing, or take an independent step to ci-workflow.
+     If the last leg varies, compare the spread within each run. Similar
+     medians can hide a different slow shard every time.
      To balance, take each file's measured wall time (or its tests' seconds
      where they don't overlap) and use a splitter that reads recorded
      durations (pytest-split, Knapsack and the like), or move the slowest

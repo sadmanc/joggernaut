@@ -1,6 +1,6 @@
 ---
 name: ci-workflow
-description: Use when short GitHub Actions jobs each repeat checkout and setup, jobs wait on long needs chains, tools are compiled on every run, an old pull-request run keeps going after a new push, or a path filter leaves a required check pending.
+description: Use when short GitHub Actions jobs each repeat checkout and setup, browser jobs install unused browsers or build the app twice, jobs wait on long needs chains, tools are compiled on every run, an old pull-request run keeps going after a new push, or a path filter leaves a required check pending.
 license: MIT
 compatibility: Needs Python 3.9+ and the GitHub CLI (gh), authenticated. Reads GitHub Actions runs.
 metadata:
@@ -224,6 +224,22 @@ in `references/measuring.md`.
      the merge. Make the gate that stays cheap: no checkout, no toolchain.
      Moving it to another runner type is for a person, as is changing which
      checks are required.
+   - **Trace browser setup per job.** JupyterLab found that installing the
+     package compiled assets a later step built again. Follow install
+     hooks through to the server the tests start. If both builds use the
+     same inputs, mode and output, and one has no other effect or check,
+     keep just the build that supplies every consumer. On a clean runner,
+     change an asset and check the server serves the change.
+
+     Separately, list the browsers each matrix leg actually launches,
+     including setup projects, fixtures and later steps. A Playwright leg
+     that only uses bundled Chromium can use
+     `npx playwright install --with-deps chromium` with the repository's
+     pinned Playwright. Keep the full install if the set is uncertain.
+     Keep every project, channel, browser and test in the matrix. Compare
+     test names per browser and job on a clean runner. A warm machine can
+     hide a missing dependency. Measure one change at a time. Report
+     both the job duration and how much sooner all required checks pass.
    - **Trim checkout.** The default checkout fetches one commit (checkout
      docs); keep it where history isn't read. Where it is (versioning,
      changed-file lists), first set the depth, refs and tags the step needs

@@ -1,8 +1,7 @@
 # Evidence for ci-cache
 
-Public posts this skill relies on, each re-read at its link on 23 Nov 2026
-(rows added on 27 Nov 2026: read that day). Numbers are as
-the source states them; we did not reproduce them.
+We checked the first table on 23 and 27 Nov 2026. Each later section
+gives its own date. The numbers come from the sources linked here.
 
 Grades: **A** measured, first person, named repository or company; **B**
 measured, first person, unnamed; **C** vendor or company figures without a
@@ -19,6 +18,16 @@ measured CI result; **D** opinion, a prompt or a restatement.
 | [Acecore (Gui), 17 Nov 2026](https://systems.acecore.net/en/insights/gradle-cache-ci-measurement/) | The DaysChat Android Gradle job on one commit "took 16 minutes 20 seconds on the initial run and 6 minutes 16 seconds on the rerun", the restore taking 62 seconds; "It reused 194 Gradle tasks"; "This 1 pair of runs was measured using a PR-specific cache." The measuring paragraph doesn't name the CI. "In the final configuration, only main saves the shared cache, and PRs restore it in read-only mode", not measured. | A |
 | [Picnic (Oksana Evseeva), 24 Jul 2024](https://jobs.picnic.app/blogs/improving-maven-build-times) | The Maven build cache extension on TeamCity: "Instead of 10 minutes 4 seconds, the build that was fully cached took only 1 minute 22 seconds", a case the post calls "quite a rare case"; the cache is off "for builds on default branches supporting continuous deployments, and in release builds". | A |
 | [Slack engineering blog (David Reed), 6 Nov 2025](https://slack.engineering/build-better-software-to-build-software-better/) | "every single Python change, alters the cache key for the frontend", and "our cache hit rate was zero". "builds took 60 minutes"; after the backend and frontend builds were decoupled, "if the frontend was cached, we could build the whole application in as little as 25 minutes". | A |
+
+## Docker sources checked on 12 Dec 2026
+
+| Source | What it reports | Grade |
+|---|---|---|
+| [@kr4chinin, 2 Dec 2026](https://x.com/kr4chinin/status/2128106970179858563) | Docker build and push time across 24 services fell from 76.8 to 18.1 minutes after Dockerfile changes. The post gives no PR wait or separate result for any one change. | B |
+
+- [Docker's GitHub Actions cache backend](https://docs.docker.com/build/cache/backends/gha/) describes the default `buildkit` scope and how one export can overwrite another.
+- [Docker's cache guide](https://docs.docker.com/build/cache/optimize/) and [invalidation rules](https://docs.docker.com/build/cache/invalidation/) explain how the order and inputs of a copy affect later layers.
+- [Docker's cache backend guide](https://docs.docker.com/build/cache/backends/) explains what `mode=max` exports, including intermediate stages.
 
 ## How the platform behaves, from its own docs
 
