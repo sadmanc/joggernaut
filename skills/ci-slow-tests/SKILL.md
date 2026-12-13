@@ -91,8 +91,8 @@ in `references/measuring.md`.
    - logging or reporting overhead shared across tests that none of them
      is about: the application logging at debug level in tests (Rails
      defaults to `:debug` everywhere but production) or writing verbose
-     query logs; an error reporter still building or sending events
-     (Sentry). Rank these by profiling a
+     query logs; an error reporter, or the app's own wrapper around it,
+     still building or sending events (Sentry). Rank these by profiling a
      sample of tests, or by timing a sample locally with and without the
      setting.
 
