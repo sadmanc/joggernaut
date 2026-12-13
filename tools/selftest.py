@@ -935,6 +935,24 @@ code = ("import importlib.util,sys;s=importlib.util.spec_from_file_location('m',
 r = run(["-c", code, M])
 if r.stdout.split("\n")[:2] != ["['restore: hit']", "['save: skipped (exact hit)']"]:
     bad.append("cachelog: message patterns misread\n" + r.stdout + r.stderr)
+# cachelog: setup-uv's restore lines are labelled, each with its key's hash and no log text
+# ("cache restored ..." from v8 on, "uv cache restored ..." in v5 to v7)
+import contextlib, hashlib, io, types  # noqa: E401
+uv_key = "setup-uv-1-x86_64-unknown-linux-gnu-ubuntu-24.04-3.12.3-0f1e2d"
+uv_log = "".join("2026-12-13T10:00:0%dZ %s\n" % (i, line) for i, line in enumerate((
+    "No GitHub Actions cache found for key: " + uv_key,
+    "cache restored from GitHub Actions cache with key: " + uv_key,
+    "uv cache restored from GitHub Actions cache with key: " + uv_key)))
+_gh_text, mm.gh_text = mm.gh_text, lambda cmd, what, parse=None: uv_log
+try:
+    with contextlib.redirect_stdout(io.StringIO()) as so:
+        mm.cmd_cachelog(types.SimpleNamespace(repo="o/r", job=1))
+finally:
+    mm.gh_text = _gh_text
+tag = " key#" + hashlib.sha1(uv_key.lower().encode()).hexdigest()[:8]
+if so.getvalue().splitlines() != ["restore: miss" + tag, "restore: hit" + tag, "restore: hit" + tag] \
+        or "setup-uv-1" in so.getvalue():
+    bad.append("cachelog: setup-uv's restore lines misread\n" + so.getvalue())
 # Pushes a day count pull_request commits only; flakes keep workflow and job apart
 mix = [json.loads(l) for l in open(E + "/ci-diagnose/repo/ci-history/runs.jsonl") if l.strip()]
 base = len({(tuple(x.get("pull_requests") or []), x.get("head_sha")) for x in mix if x.get("event") == "pull_request"})
