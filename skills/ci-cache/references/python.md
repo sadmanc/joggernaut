@@ -44,10 +44,13 @@ Give the person:
   version it would pin.
 
 On a yes, the swap is its own pull request: setup-uv with
-`enable-cache: false`, every pip setting and hash mode the job relies on
-carried over (`--require-hashes` where its requirements carry hashes), and
-uv installing into the interpreter the tests run with (`--python` with its
-path). Caching uv's cache, as step 1 says, is a later one.
+`enable-cache: false` and that uv `version:` pinned (left out, setup-uv
+installs the latest uv unless the repository sets a `required-version`, so
+the installer could change between the before and after runs), every pip
+setting and hash mode the job relies on carried over (`--require-hashes`
+where its requirements carry hashes), and uv installing into the
+interpreter the tests run with (`--python` with its path). Caching uv's
+cache, as step 1 says, is a later one.
 
 ## 3. Measure
 
